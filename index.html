@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Discover Uttarakhand</title>
+  <style>
+    /* 🎨 Theme Colors */
+    :root {
+      --page-bg: #ffffff;
+      --page-text: #1e1e1e;
+      --highlight: #4a4a4a;
+      --anim-speed: 0.3s;
+    }
+    html[data-theme="dark"] {
+      --page-bg: #1e1e1e;
+      --page-text: #f0f0f0;
+      --highlight: #909090;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: var(--page-bg);
+      color: var(--page-text);
+      font-family: Arial, sans-serif;
+      line-height: 1.6;
+      transition: background var(--anim-speed), color var(--anim-speed);
+      opacity: 1;
+      transition: opacity 0.5s ease;
+    }
+    body.fade-exit { opacity: 0; }
+    a { color: var(--highlight); text-decoration: none; transition: color var(--anim-speed); }
+    a:hover { color: var(--page-text); }
+
+    /* 🧭 Header Navigation */
+    .site-header {
+      display: flex;
+      align-items: center;
+      padding: 1rem 5%;
+      background: var(--page-bg);
+      position: sticky;
+      top: 0;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      z-index: 100;
+    }
+    .brand-name { font-size: 1.5rem; font-weight: 700; }
+    .nav-menu {
+      margin-left: auto;
+      display: flex;
+      gap: 1.5rem;
+      margin-right: 1.5rem;
+    }
+    .nav-menu a {
+      padding: 0.5rem;
+      border-radius: 5px;
+      font-size: 1rem;
+      transition: background var(--anim-speed), color var(--anim-speed);
+    }
+    .nav-menu a:hover {
+      background: var(--highlight);
+      color: var(--page-bg);
+    }
+    .theme-switch {
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      transition: transform var(--anim-speed);
+    }
+    .theme-switch:hover { transform: rotate(15deg); }
+    .theme-icon { width: 24px; height: 24px; fill: var(--highlight); }
+    html[data-theme="light"] .sun-icon { display: none; }
+    html[data-theme="dark"] .moon-icon { display: none; }
+
+    /* ⏳ Loader */
+    #page-loader {
+      position: fixed;
+      inset: 0;
+      background: var(--page-bg);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      transition: opacity 0.5s ease;
+    }
+    .loader-circle { animation: spin 2s linear infinite; width: 80px; height: 80px; }
+    .loader-path {
+      stroke: var(--highlight);
+      stroke-linecap: round;
+      animation: dash 1.5s ease-in-out infinite;
+    }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+    @keyframes dash {
+      0% { stroke-dasharray: 1,150; stroke-dashoffset: 0; }
+      50% { stroke-dasharray: 90,150; stroke-dashoffset: -35; }
+      100% { stroke-dasharray: 90,150; stroke-dashoffset: -124; }
+    }
+
+    /* 🏔 Hero Section */
+    .hero-banner {
+      text-align: center;
+      padding: 8rem 5%;
+      background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)),
+                  url('assets/uttarakhand.jpg') center/cover no-repeat;
+      color: white;
+    }
+    .hero-banner h1 { font-size: 2.5rem; margin-bottom: 1rem; }
+    .hero-banner p { max-width: 600px; margin: 0 auto 2rem; opacity: 0.85; }
+
+    /* 🗺 Destinations Grid */
+    .place-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      padding: 4rem 5%;
+    }
+    .place-card {
+      background: var(--page-bg);
+      border: 1px solid rgba(0,0,0,0.1);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      text-align: center;
+      transition: transform var(--anim-speed), box-shadow var(--anim-speed);
+    }
+    .place-card:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
+    .place-card img { width: 100%; height: 180px; object-fit: cover; }
+    .card-info { padding: 1rem; }
+    .card-info h3 { margin-bottom: 0.5rem; color: var(--highlight); }
+    .card-info p { font-size: 0.9rem; opacity: 0.8; margin-bottom: 1rem; }
+
+    /* 📞 Contact + About Section */
+    .info-section, .about-section {
+      padding: 4rem 5%;
+      text-align: center;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .info-section h2, .about-section h2 { font-size: 2rem; color: var(--highlight); margin-bottom: 1rem; }
+
+    /* 🎯 Buttons */
+    .btn {
+      display: inline-block;
+      padding: 0.7rem 1.5rem;
+      border: 2px solid var(--highlight);
+      border-radius: 25px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background var(--anim-speed), color var(--anim-speed), transform var(--anim-speed);
+    }
+    .btn:hover { background: var(--highlight); color: var(--page-bg); transform: translateY(-2px); }
+
+    footer { text-align: center; padding: 2rem 5%; font-size: 0.85rem; opacity: 0.6; }
+  </style>
+</head>
+<body>
+  <!-- Loader -->
+  <div id="page-loader">
+    <svg class="loader-circle" viewBox="0 0 50 50">
+      <circle class="loader-path" cx="25" cy="25" r="20" fill="none" stroke-width="5"></circle>
+    </svg>
+  </div>
+
+  <!-- Navigation Bar -->
+  <header class="site-header">
+    <a href="index.html" class="brand-name">Discover Uttarakhand</a>
+    <nav class="nav-menu">
+      <a href="index.html">Home</a>
+      <a href="explore.html">Explore</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <button class="theme-switch" aria-label="Switch Theme">
+      <svg xmlns="http://www.w3.org/2000/svg" class="theme-icon moon-icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 0111.21 3 7 7 0 0012 21a9 9 0 009-8.21z"/></svg>
+      <svg xmlns="http://www.w3.org/2000/svg" class="theme-icon sun-icon" viewBox="0 0 32 32"><path d="M16 9a7 7 0 1 0 7 7 7 7 0 0 0-7-7zm0 12a5 5 0 1 1 5-5 5 5 0 0 1-5 5zM16 7a1 1 0 0 0 1-1V3a1 1 0 0 0-2 0v3a1 1 0 0 0 1 1zM16 25a1 1 0 0 0-1 1v3a1 1 0 0 0 2 0v-3a1 1 0 0 0-1-1zM29 15h-3a1 1 0 0 0 0 2h3a1 1 0 0 0 0-2zM7 16a1 1 0 0 0-1-1H3a1 1 0 0 0 0 2h3a1 1 0 0 0 1-1z"/></svg>
+    </button>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero-banner">
+    <h1>Experience Uttarakhand</h1>
+    <p>From serene valleys to snow peaks, Uttarakhand offers divine beauty and thrilling adventures. Start your journey with us and explore the state's hidden gems.</p>
+    <a href="explore.html" class="btn">Start Exploring</a>
+  </section>
+
+  <!-- Places -->
+  <section class="place-grid">
+    <div class="place-card">
+      <img src="assets/dest1.jpg" alt="Jim Corbett">
+      <div class="card-info">
+        <h3>Jim Corbett</h3>
+        <p>India’s first national park, home to Bengal tigers, lush forests, and exciting jeep safaris.</p>
+      </div>
+      <a href="contact.html" class="btn">Plan Trip</a>
+    </div>
+
+    <div class="place-card">
+      <img src="assets/dest2.jpg" alt="Mussoorie">
+      <div class="card-info">
+        <h3>Mussoorie</h3>
+        <p>The Queen of Hills, offering Himalayan views, colonial charm, and stunning waterfalls.</p>
+      </div>
+      <a href="contact.html" class="btn">Plan Trip</a>
+    </div>
+
+    <div class="place-card">
+      <img src="assets/dest3.jpg" alt="Kaichi Dham">
+      <div class="card-info">
+        <h3>Kaichi Dham</h3>
+        <p>A peaceful ashram dedicated to Neem Karoli Baba, visited by spiritual seekers worldwide.</p>
+      </div>
+      <a href="contact.html" class="btn">Plan Trip</a>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section class="about-section">
+    <h2>Who We Are</h2>
+    <p>We are a travel service dedicated to making your Uttarakhand trip memorable. Our team curates the best hotels, guides, and experiences based on your preferences, ensuring convenience and value.</p>
+  </section>
+
+  <!-- Contact Section -->
+  <section class="info-section">
+    <h2>Get in Touch</h2>
+    <p>📞 +91 70xxxx67</p>
+    <p>✉️ discoveruttarakhand@gmail.com</p>
+  </section>
+
+  <footer>
+    &copy; 2025 Discover Uttarakhand. All rights reserved.
+  </footer>
+
+  <script>
+    // Loader + Theme Toggle + Smooth Transition
+    (function () {
+      const loader = document.getElementById('page-loader');
+      const html = document.documentElement;
+      const switchBtn = document.querySelector('.theme-switch');
+      const moon = document.querySelector('.moon-icon').outerHTML;
+      const sun = document.querySelector('.sun-icon').outerHTML;
+
+      function hideLoader() {
+        if (!loader) return;
+        loader.style.opacity = '0';
+        setTimeout(() => loader.remove(), 500);
+      }
+      if (document.readyState === 'complete') hideLoader();
+      document.addEventListener('DOMContentLoaded', hideLoader);
+      window.addEventListener('pageshow', hideLoader);
+
+      const savedTheme = localStorage.getItem('site-theme') || 'light';
+      html.setAttribute('data-theme', savedTheme);
+      switchBtn.innerHTML = savedTheme === 'light' ? moon : sun;
+
+      switchBtn.addEventListener('click', () => {
+        const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        html.setAttribute('data-theme', next);
+        localStorage.setItem('site-theme', next);
+        switchBtn.innerHTML = next === 'light' ? moon : sun;
+      });
+
+      // Smooth page transitions
+      window.addEventListener('pageshow', () => document.body.classList.remove('fade-exit'));
+      document.querySelectorAll('a[href]').forEach(link => {
+        if (link.hostname === location.hostname) {
+          link.addEventListener('click', e => {
+            e.preventDefault();
+            document.body.classList.add('fade-exit');
+            setTimeout(() => location.href = link.href, 500);
+          });
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
